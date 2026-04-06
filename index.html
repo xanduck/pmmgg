@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1D9E75">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cronograma PMMG CFSd 2025</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f2f2f0; color: #1a1a1a; min-height: 100vh; }
+.app { display: flex; min-height: 100vh; }
+.sidebar { width: 260px; background: #1a1a1a; color: #fff; display: flex; flex-direction: column; padding: 1.5rem 1rem; position: fixed; top: 0; left: 0; height: 100vh; overflow-y: auto; z-index: 100; }
+.main { margin-left: 260px; padding: 2rem 1.5rem; max-width: 860px; }
+.logo { font-size: 15px; font-weight: 700; color: #1D9E75; margin-bottom: 2px; }
+.logo-sub { font-size: 11px; color: #555; margin-bottom: 1.5rem; }
+.sidebar-section { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: #555; margin: 1.25rem 0 0.5rem; }
+.nav-btn { display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 10px; border: none; border-radius: 8px; background: transparent; color: #aaa; font-size: 13px; font-family: inherit; cursor: pointer; text-align: left; transition: all 0.15s; margin-bottom: 2px; }
+.nav-btn:hover { background: #2a2a2a; color: #fff; }
+.nav-btn.active { background: #1D9E75; color: #fff; }
+.nav-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.nav-pct { font-size: 11px; margin-left: auto; color: #666; }
+.nav-btn.active .nav-pct { color: rgba(255,255,255,0.7); }
+
+/* OVERVIEW CARD */
+.overview { background: #1a1a1a; color: #fff; border-radius: 12px; padding: 1.25rem 1.5rem; margin-bottom: 1.5rem; }
+.overview-title { font-size: 12px; color: #888; margin-bottom: 8px; }
+.overview-pct { font-size: 32px; font-weight: 700; color: #1D9E75; line-height: 1; margin-bottom: 10px; }
+.overview-bar-wrap { background: #333; border-radius: 99px; height: 8px; overflow: hidden; }
+.overview-bar { height: 100%; background: #1D9E75; border-radius: 99px; transition: width 0.5s; }
+.overview-stats { display: flex; gap: 1.5rem; margin-top: 12px; }
+.overview-stat { font-size: 12px; color: #888; }
+.overview-stat strong { color: #fff; font-size: 14px; display: block; }
+
+/* SUBJECT BREAKDOWN */
+.subjects-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 1.5rem; }
+.subj-card { background: #fff; border: 1px solid #e8e8e6; border-radius: 10px; padding: 10px 10px 8px; text-align: center; }
+.subj-name { font-size: 11px; color: #888; margin-bottom: 4px; }
+.subj-q { font-size: 18px; font-weight: 700; color: #1a1a1a; line-height: 1; }
+.subj-label { font-size: 10px; color: #aaa; margin-top: 2px; }
+.subj-bar-wrap { height: 4px; background: #eee; border-radius: 99px; margin-top: 6px; overflow: hidden; }
+.subj-bar { height: 100%; border-radius: 99px; }
+
+/* POMODORO */
+.pomo-card { background: #fff; border: 1px solid #e5e5e5; border-radius: 12px; padding: 1.25rem 1.5rem; margin-bottom: 1.5rem; }
+.pomo-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+.pomo-title { font-size: 14px; font-weight: 600; }
+.pomo-modes { display: flex; gap: 4px; }
+.pomo-mode { padding: 4px 10px; font-size: 11px; border: 1px solid #ddd; border-radius: 99px; cursor: pointer; background: #fff; font-family: inherit; color: #666; }
+.pomo-mode.active { background: #1D9E75; color: #fff; border-color: #1D9E75; }
+.pomo-row { display: flex; align-items: center; gap: 1.5rem; }
+.pomo-time { font-size: 42px; font-weight: 700; letter-spacing: -1px; color: #1a1a1a; font-variant-numeric: tabular-nums; min-width: 110px; }
+.pomo-time.running { color: #1D9E75; }
+.pomo-time.pausa { color: #378ADD; }
+.pomo-controls { display: flex; gap: 8px; }
+.btn-green { padding: 8px 18px; font-size: 13px; font-weight: 600; border: none; border-radius: 8px; cursor: pointer; font-family: inherit; background: #1D9E75; color: #fff; }
+.btn-green:hover { background: #0F6E56; }
+.btn-gray { padding: 8px 14px; font-size: 13px; border: none; border-radius: 8px; cursor: pointer; font-family: inherit; background: #f0f0ee; color: #555; }
+.btn-gray:hover { background: #e5e5e3; }
+.pomo-sessions { font-size: 12px; color: #888; margin-top: 8px; }
+.pdot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #ddd; margin-right: 3px; }
+.pdot.done { background: #1D9E75; }
+
+/* MONTH */
+.month-header { margin-bottom: 1.25rem; }
+.month-title { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+.month-focus { font-size: 13px; color: #666; }
+.month-prog-row { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.month-prog-bar { flex: 1; height: 6px; background: #e5e5e3; border-radius: 99px; overflow: hidden; }
+.month-prog-fill { height: 100%; background: #1D9E75; border-radius: 99px; transition: width 0.4s; }
+.month-prog-pct { font-size: 13px; font-weight: 600; color: #1D9E75; min-width: 36px; }
+
+/* WEEK */
+.week-block { margin-bottom: 1.5rem; }
+.week-label-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.week-badge { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #888; padding: 3px 8px; background: #eee; border-radius: 99px; }
+.week-days-label { font-size: 12px; color: #bbb; }
+
+/* TOPIC */
+.topic-card { background: #fff; border: 1px solid #e8e8e6; border-radius: 10px; padding: 12px 14px; margin-bottom: 8px; transition: border-color 0.2s; }
+.topic-card.done { background: #f7fdf9; border-color: #9FE1CB; }
+.topic-top { display: flex; align-items: flex-start; gap: 10px; }
+.chk-box { width: 18px; height: 18px; border: 2px solid #ccc; border-radius: 4px; cursor: pointer; flex-shrink: 0; margin-top: 2px; display: flex; align-items: center; justify-content: center; transition: all 0.15s; background: #fff; }
+.chk-box.checked { background: #1D9E75; border-color: #1D9E75; }
+.chk-box.checked::after { content: ''; width: 5px; height: 9px; border: 2px solid #fff; border-top: none; border-left: none; transform: rotate(45deg) translateY(-1px); display: block; }
+.topic-body { flex: 1; }
+.topic-top-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 3px; }
+.color-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; margin-top: 2px; }
+.topic-name { font-size: 13px; font-weight: 600; color: #1a1a1a; }
+.topic-card.done .topic-name { color: #999; text-decoration: line-through; }
+
+/* FREQUENCY BADGE - replaces difficulty */
+.freq-badge { font-size: 10px; padding: 2px 7px; border-radius: 99px; font-weight: 700; white-space: nowrap; }
+.freq-hot  { background: #FCEBEB; color: #A32D2D; }
+.freq-mid  { background: #E6F1FB; color: #185FA5; }
+.freq-low  { background: #F1EFE8; color: #5F5E5A; }
+
+/* QUESTION COUNT */
+.q-count { font-size: 10px; padding: 2px 7px; border-radius: 99px; background: #1a1a1a; color: #fff; font-weight: 600; white-space: nowrap; }
+
+.topic-detail { font-size: 12px; color: #777; margin-bottom: 5px; }
+.topic-tag { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 99px; font-weight: 500; margin-bottom: 5px; }
+.topic-actions { display: flex; gap: 6px; margin-top: 5px; }
+.topic-action-btn { font-size: 11px; padding: 3px 8px; border: 1px solid #ddd; border-radius: 6px; background: #fff; cursor: pointer; color: #666; font-family: inherit; transition: all 0.12s; }
+.topic-action-btn:hover { background: #f0f0ee; color: #333; }
+.notes-area { margin-top: 8px; width: 100%; font-size: 12px; border: 1px solid #ddd; border-radius: 6px; padding: 8px 10px; font-family: inherit; resize: vertical; min-height: 56px; color: #333; background: #fafafa; outline: none; }
+.notes-area:focus { border-color: #1D9E75; background: #fff; }
+.rev-alert { display: flex; align-items: center; gap: 6px; font-size: 11px; color: #854F0B; background: #FAEEDA; padding: 5px 9px; border-radius: 6px; margin-top: 6px; }
+
+/* TIP */
+.tip-box { padding: 12px 16px; border-radius: 8px; border-left: 3px solid #1D9E75; background: #f0fdf8; font-size: 13px; color: #444; line-height: 1.6; margin-top: 1.25rem; }
+.tip-box strong { color: #0F6E56; }
+
+/* LEGEND */
+.legend { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 1.25rem; align-items: center; }
+.legend-item { display: flex; align-items: center; gap: 5px; font-size: 12px; color: #666; }
+.legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+/* NOTIF */
+.notif { position: fixed; top: 20px; right: 20px; background: #1a1a1a; color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 13px; z-index: 999; opacity: 0; transition: opacity 0.3s; pointer-events: none; }
+.notif.show { opacity: 1; }
+
+/* MODAL */
+.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 200; align-items: center; justify-content: center; }
+.modal-overlay.open { display: flex; }
+.modal { background: #fff; border-radius: 14px; padding: 1.5rem; max-width: 420px; width: 90%; }
+.modal h3 { font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+.modal p { font-size: 13px; color: #555; margin-bottom: 1rem; line-height: 1.6; }
+.modal-close { padding: 8px 20px; background: #1D9E75; color: #fff; border: none; border-radius: 8px; cursor: pointer; font-size: 13px; font-family: inherit; font-weight: 600; }
+
+@media (max-width: 680px) {
+  .sidebar { display: none; }
+  .main { margin-left: 0; padding: 1rem; }
+  .subjects-grid { grid-template-columns: repeat(3, 1fr); }
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="logo">PMMG CFSd 2025</div>
+  <div class="logo-sub">Método OBA · @pmminas</div>
+  <div class="sidebar-section">Progresso Geral</div>
+  <div style="background:#2a2a2a;border-radius:8px;padding:10px 12px;margin-bottom:4px;">
+    <div style="font-size:11px;color:#888;margin-bottom:4px;">Tópicos concluídos</div>
+    <div style="font-size:22px;font-weight:700;color:#1D9E75" id="sb-pct">0%</div>
+    <div style="background:#333;border-radius:99px;height:4px;overflow:hidden;margin-top:6px;">
+      <div id="sb-bar" style="height:100%;background:#1D9E75;border-radius:99px;width:0%;transition:width 0.4s;"></div>
+    </div>
+  </div>
+  <div class="sidebar-section">Meses</div>
+  <div id="nav-months"></div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- Global progress -->
+  <div class="overview">
+    <div class="overview-title">Progresso geral do cronograma</div>
+    <div class="overview-pct" id="g-pct">0%</div>
+    <div class="overview-bar-wrap"><div class="overview-bar" id="g-bar" style="width:0%"></div></div>
+    <div class="overview-stats">
+      <div class="overview-stat"><strong id="g-done">0</strong>feitos</div>
+      <div class="overview-stat"><strong id="g-total">0</strong>total</div>
+      <div class="overview-stat"><strong id="g-rem">0</strong>restantes</div>
+    </div>
+  </div>
+
+  <!-- Subject breakdown from real exam data -->
+  <div class="subjects-grid">
+    <div class="subj-card">
+      <div class="subj-name">Português</div>
+      <div class="subj-q">20</div>
+      <div class="subj-label">questões · 40%</div>
+      <div class="subj-bar-wrap"><div class="subj-bar" style="width:100%;background:#1D9E75"></div></div>
+    </div>
+    <div class="subj-card">
+      <div class="subj-name">Direito</div>
+      <div class="subj-q">10</div>
+      <div class="subj-label">questões · 20%</div>
+      <div class="subj-bar-wrap"><div class="subj-bar" style="width:50%;background:#D85A30"></div></div>
+    </div>
+    <div class="subj-card">
+      <div class="subj-name">Lógica</div>
+      <div class="subj-q">10</div>
+      <div class="subj-label">questões · 20%</div>
+      <div class="subj-bar-wrap"><div class="subj-bar" style="width:50%;background:#BA7517"></div></div>
+    </div>
+    <div class="subj-card">
+      <div class="subj-name">Literatura</div>
+      <div class="subj-q">5</div>
+      <div class="subj-label">questões · 10%</div>
+      <div class="subj-bar-wrap"><div class="subj-bar" style="width:25%;background:#378ADD"></div></div>
+    </div>
+    <div class="subj-card">
+      <div class="subj-name">Inglês</div>
+      <div class="subj-q">5</div>
+      <div class="subj-label">questões · 10%</div>
+      <div class="subj-bar-wrap"><div class="subj-bar" style="width:25%;background:#7F77DD"></div></div>
+    </div>
+  </div>
+
+  <!-- Pomodoro -->
+  <div class="pomo-card">
+    <div class="pomo-header">
+      <div class="pomo-title">⏱ Timer Pomodoro</div>
+      <div class="pomo-modes">
+        <button class="pomo-mode active" onclick="setMode('foco',this)">Foco 25min</button>
+        <button class="pomo-mode" onclick="setMode('pausa',this)">Pausa 5min</button>
+        <button class="pomo-mode" onclick="setMode('longa',this)">Pausa longa 15min</button>
+      </div>
+    </div>
+    <div class="pomo-row">
+      <div class="pomo-time" id="pomo-display">25:00</div>
+      <div class="pomo-controls">
+        <button class="btn-green" id="pomo-btn" onclick="toggleTimer()">Iniciar</button>
+        <button class="btn-gray" onclick="resetTimer()">Resetar</button>
+      </div>
+    </div>
+    <div class="pomo-sessions">Sessões hoje: <span id="pomo-count">0</span> &nbsp;|&nbsp; <span id="pomo-dots"></span></div>
+  </div>
+
+  <!-- Legend for frequency badges -->
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:#1D9E75"></div>Português</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#378ADD"></div>Literatura</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#D85A30"></div>Direito</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#BA7517"></div>Lógica</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#7F77DD"></div>Inglês</div>
+    <div class="legend-item"><span class="freq-badge freq-hot">Muito cobrado</span></div>
+    <div class="legend-item"><span class="freq-badge freq-mid">Cobrado</span></div>
+    <div class="legend-item"><span class="freq-badge freq-low">Menos cobrado</span></div>
+    <div class="legend-item"><span class="q-count">~3q</span> questões nas provas</div>
+  </div>
+
+  <div id="month-content"></div>
+</div>
+</div>
+
+<div class="notif" id="notif"></div>
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <h3 id="modal-title"></h3>
+    <p id="modal-body"></p>
+    <button class="modal-close" onclick="document.getElementById('modal').classList.remove('open')">Entendido</button>
+  </div>
+</div>
+
+<script>
+// freq: 'hot'=muito cobrado, 'mid'=cobrado, 'low'=menos cobrado
+// qCount: approximate questions per topic based on real exams
+const MONTHS = [
+  {
+    label:"Mês 1", title:"Mês 1 — Língua Portuguesa: Base",
+    focus:"Ortografia, acentuação, fonemas, classes de palavras e estudo de texto",
+    weeks:[
+      { label:"Semana 1", days:"Dias 1–7", topics:[
+        { id:"1_1_1", color:"#1D9E75", name:"Estudo de texto + Tipologia textual", detail:"Tópicos 1.4 e 1.5 — a prova sempre começa com 2 textos e ~7 questões de interpretação", tag:"Teoria + questões", tagBg:"#E1F5EE", tagColor:"#0F6E56", freq:"hot", qCount:"~7q", revisaDias:7 },
+        { id:"1_1_2", color:"#1D9E75", name:"Ortografia oficial + Hífen", detail:"Tópico 1.6 — presença constante na prova, especialmente uso do hífen", tag:"Teoria + questões", tagBg:"#E1F5EE", tagColor:"#0F6E56", freq:"mid", qCount:"~2q", revisaDias:14 }
+      ]},
+      { label:"Semana 2", days:"Dias 8–14", topics:[
+        { id:"1_2_1", color:"#1D9E75", name:"Acentuação gráfica + Fonemas", detail:"Tópicos 1.7 e 1.24 — cobrados juntos, especialmente contagem de fonemas vs letras", tag:"Teoria + questões", tagBg:"#E1F5EE", tagColor:"#0F6E56", freq:"mid", qCount:"~2q", revisaDias:14 },
+        { id:"1_2_2", color:"#1D9E75", name:"Classes de palavras (morfologia)", detail:"Tópico 1.10 — identificação de classes e funções; sempre cai na prova", tag:"Teoria + questões", tagBg:"#E1F5EE", tagColor:"#0F6E56", freq:"hot", qCount:"~3q", revisaDias:7 }
+      ]},
+      { label:"Semana 3", days:"Dias 15–21", topics:[
+        { id:"1_3_1", color:"#1D9E75", name:"Estrutura e formação de palavras + Semântica", detail:"Tópicos 1.9 e 1.25 — prefixos, sufixos, sinonímia, antonímia", tag:"Teoria + questões", tagBg:"#E1F5EE", tagColor:"#0F6E56", freq:"mid", qCount:"~1q", revisaDias:21 },
+        { id:"1_3_2", color:"#1D9E75", name:"Figuras de linguagem + Vícios de linguagem", detail:"Tópicos 1.22 e 1.23 — metáfora, pleonasmo, solecismo, ambiguidade", tag:"Teoria + questões", tagBg:"#E1F5EE", tagColor:"#0F6E56", freq:"mid", qCount:"~2q", revisaDias:14 }
+      ]},
+      { label:"Semana 4", days:"Dias 22–30", topics:[
+        { id:"1_4_1", color:"#1D9E75", name:"Emprego de pronomes + Colocação pronominal", detail:"Tópicos 1.15 e 1.20 — próclise, ênclise, mesóclise; muito cobrado", tag:"Teoria + questões", tagBg:"#E1F5EE", tagColor:"#0F6E56", freq:"hot", qCount:"~2q", revisaDias:7 },
+        { id:"1_4_2", color:"#1D9E75", name:"Revisão do mês + bateria de questões", detail:"Resolver 30+ questões de interpretação e morfologia das provas de 2023/2024", tag:"Revisão", tagBg:"#9FE1CB", tagColor:"#085041", freq:"hot", qCount:"—", revisaDias:0 }
+      ]}
+    ],
+    tip:"<strong>Atenção:</strong> Português vale 40% da prova (20 questões). Sempre começa com 2 textos — treine interpretação todos os dias. Nas provas de 2023 e 2024, as 7 primeiras questões foram todas de leitura e interpretação de texto."
+  },
+  {
+    label:"Mês 2", title:"Mês 2 — Língua Portuguesa: Sintaxe + Literatura",
+    focus:"Concordância, regência, crase, pontuação, coesão + livros obrigatórios",
+    weeks:[
+      { label:"Semana 1", days:"Dias 1–7", topics:[
+        { id:"2_1_1", color:"#1D9E75", name:"Frase, oração e período + Termos da oração", detail:"Tópicos 1.11 e 1.12 — sujeito, predicado, objeto direto/indireto, adjunto", tag:"Teoria + questões", tagBg:"#E1F5EE", tagColor:"#0F6E56", freq:"hot", qCount:"~2q", revisaDias:7 },
+        { id:"2_1_2", color:"#378ADD", name:"Leitura: Vidas Secas (Graciliano Ramos)", detail:"Livro curto (~130p) — atenção a Fabiano, Sinhá Vitória, personagens e temas do Nordeste seco", tag:"Literatura", tagBg:"#E6F1FB", tagColor:"#185FA5", freq:"hot", qCount:"~2q", revisaDias:14 }
+      ]},
+      { label:"Semana 2", days:"Dias 8–14", topics:[
+        { id:"2_2_1", color:"#1D9E75", name:"Período composto: coordenação e subordinação + pronomes relativos", detail:"Tópicos 1.13 e 1.14 — sempre aparece na prova com conjunções e funções sintáticas", tag:"Teoria + questões", tagBg:"#E1F5EE", tagColor:"#0F6E56", freq:"hot", qCount:"~2q", revisaDias:7 },
+        { id:"2_2_2", color:"#378ADD", name:"Questões sobre Vidas Secas — revisão completa", detail:"Contexto do Modernismo brasileiro, regionalismo, estilo seco de Graciliano, migrantes nordestinos", tag:"Questões", tagBg:"#B5D4F4", tagColor:"#0C447C", freq:"hot", qCount:"~2q", revisaDias:14 }
+      ]},
+      { label:"Semana 3", days:"Dias 15–21", topics:[
+        { id:"2_3_1", color:"#1D9E75", name:"Concordância verbal e nominal", detail:"Tópico 1.18 — um dos tópicos mais cobrados de Português na PMMG. Foque em casos especiais.", tag:"Teoria + questões", tagBg:"#E1F5EE", tagColor:"#0F6E56", freq:"hot", qCount:"~2q", revisaDias:7 },
+        { id:"2_3_2", color:"#378ADD", name:"Leitura: Campo Geral (Guimarães Rosa)", detail:"Tópico 2.1 — Miguilim, o Mutum, linguagem inovadora. A banca cobra interpretação e contexto.", tag:"Literatura", tagBg:"#E6F1FB", tagColor:"#185FA5", freq:"hot", qCount:"~3q", revisaDias:14 }
+      ]},
+      { label:"Semana 4", days:"Dias 22–30", topics:[
+        { id:"2_4_1", color:"#1D9E75", name:"Regência verbal e nominal + Crase", detail:"Tópicos 1.17 e 1.26 — crase caiu nas provas de 2023, 2024 e 2025 sem exceção", tag:"Teoria + questões", tagBg:"#E1F5EE", tagColor:"#0F6E56", freq:"hot", qCount:"~2q", revisaDias:7 },
+        { id:"2_4_2", color:"#1D9E75", name:"Pontuação + Coesão e coerência + Orações reduzidas", detail:"Tópicos 1.8, 1.28 e 1.19 — sinais de pontuação e nexo textual sempre aparecem", tag:"Teoria + questões", tagBg:"#E1F5EE", tagColor:"#0F6E56", freq:"mid", qCount:"~1q", revisaDias:14 }
+      ]}
+    ],
+    tip:"<strong>Atenção:</strong> Campo Geral costuma ter 3 questões e Vidas Secas 2 questões. A banca cobra literalmente o texto — leia com atenção aos personagens, acontecimentos e o vocabulário regional de Guimarães Rosa."
+  },
+  {
+    label:"Mês 3", title:"Mês 3 — Direito e Direitos Humanos",
+    focus:"CF/88 (letra de lei), LINDB, Declaração Universal e Convenção Americana",
+    weeks:[
+      { label:"Semana 1", days:"Dias 1–7", topics:[
+        { id:"3_1_1", color:"#D85A30", name:"CF — Art. 5º: Direitos e Deveres Individuais e Coletivos", detail:"O tópico mais cobrado de toda a prova de Direito. Estudo de 2019 a 2024 mostra que 3-4 questões por edição saem daqui.", tag:"Teoria + questões", tagBg:"#FAECE7", tagColor:"#993C1D", freq:"hot", qCount:"~4q", revisaDias:5 },
+        { id:"3_1_2", color:"#D85A30", name:"CF — Segurança Pública (Cap. III) + Forças Armadas (Cap. II)", detail:"Arts. 142-144 — cobrado em quase todas as provas da PMMG por razões óbvias", tag:"Teoria + questões", tagBg:"#FAECE7", tagColor:"#993C1D", freq:"hot", qCount:"~2q", revisaDias:7 }
+      ]},
+      { label:"Semana 2", days:"Dias 8–14", topics:[
+        { id:"3_2_1", color:"#D85A30", name:"CF — Militares dos Estados (Seção III) + Tribunais Militares", detail:"Seção III do Cap. VII e Seções VII e VIII — cargo específico da PMMG, sempre presente", tag:"Teoria + questões", tagBg:"#FAECE7", tagColor:"#993C1D", freq:"hot", qCount:"~2q", revisaDias:7 },
+        { id:"3_2_2", color:"#D85A30", name:"CF — Administração Pública (Seção I — Disposições Gerais)", detail:"Arts. 37-41 — licitação, concurso público, estabilidade, princípios da Adm. Pública (LIMPE)", tag:"Teoria + questões", tagBg:"#FAECE7", tagColor:"#993C1D", freq:"mid", qCount:"~1q", revisaDias:14 }
+      ]},
+      { label:"Semana 3", days:"Dias 15–21", topics:[
+        { id:"3_3_1", color:"#D85A30", name:"CF — Princípios Fundamentais (Título I) + Nacionalidade + Direitos Políticos", detail:"Arts. 1º-4º, 12-13, 14-16 — cobrado com menor frequência, mas presente", tag:"Teoria + questões", tagBg:"#FAECE7", tagColor:"#993C1D", freq:"mid", qCount:"~1q", revisaDias:14 },
+        { id:"3_3_2", color:"#D85A30", name:"LINDB — Lei 4.657/1942", detail:"Tópico 4.2 — a banca cobra a letra de lei. Leia os artigos integralmente.", tag:"Teoria + questões", tagBg:"#FAECE7", tagColor:"#993C1D", freq:"mid", qCount:"~1q", revisaDias:14 }
+      ]},
+      { label:"Semana 4", days:"Dias 22–30", topics:[
+        { id:"3_4_1", color:"#D85A30", name:"Declaração Universal dos Direitos Humanos (1948)", detail:"Tópico 4.3 — texto curto, leia na íntegra. Cobra letra do documento, não doutrina.", tag:"Leitura + questões", tagBg:"#FAECE7", tagColor:"#993C1D", freq:"mid", qCount:"~1q", revisaDias:14 },
+        { id:"3_4_2", color:"#D85A30", name:"Convenção Americana sobre Direitos Humanos (Pacto de San José)", detail:"Tópico 4.4 — artigos sobre direitos civis e políticos. Leia a Parte I da Convenção.", tag:"Leitura + questões", tagBg:"#FAECE7", tagColor:"#993C1D", freq:"mid", qCount:"~1q", revisaDias:14 }
+      ]}
+    ],
+    tip:"<strong>Dado real das provas:</strong> De 2019 a 2024, das 77 questões de Direito Constitucional da PMMG, apenas 1 exigiu doutrina — todas as outras cobraram letra de lei. Estude o texto puro da CF, não precisa de livros jurídicos."
+  },
+  {
+    label:"Mês 4", title:"Mês 4 — Raciocínio Lógico-Matemático",
+    focus:"Lógica proposicional, estatística, tabelas, regra de três e progressões",
+    weeks:[
+      { label:"Semana 1", days:"Dias 1–7", topics:[
+        { id:"4_1_1", color:"#BA7517", name:"Lógica proposicional — tabelas-verdade, equivalências, Morgan", detail:"Tópico 5.3 — cai em todas as provas, 2-3 questões. Foco em conectivos, negação, leis de Morgan.", tag:"Teoria + questões", tagBg:"#FAEEDA", tagColor:"#854F0B", freq:"hot", qCount:"~3q", revisaDias:7 },
+        { id:"4_1_2", color:"#BA7517", name:"Análise de gráficos, tabelas, mapas e escalas", detail:"Tópico 5.1 — a prova traz dados reais de ocorrências policiais em tabelas ou gráficos de barras", tag:"Teoria + questões", tagBg:"#FAEEDA", tagColor:"#854F0B", freq:"hot", qCount:"~2q", revisaDias:7 }
+      ]},
+      { label:"Semana 2", days:"Dias 8–14", topics:[
+        { id:"4_2_1", color:"#BA7517", name:"Estatística: média, moda, mediana + porcentagem", detail:"Tópico 5.2 — cobrado com dados de criminalidade. Na prova 2024: moda, mediana e média de crimes registrados.", tag:"Teoria + questões", tagBg:"#FAEEDA", tagColor:"#854F0B", freq:"hot", qCount:"~2q", revisaDias:7 },
+        { id:"4_2_2", color:"#BA7517", name:"Regra de três simples e composta + Razão e proporção", detail:"Tópico 5.10 — recorrente nas últimas 3 edições. Na prova 2024: questão de viaturas e horas de trabalho.", tag:"Teoria + questões", tagBg:"#FAEEDA", tagColor:"#854F0B", freq:"hot", qCount:"~2q", revisaDias:7 }
+      ]},
+      { label:"Semana 3", days:"Dias 15–21", topics:[
+        { id:"4_3_1", color:"#BA7517", name:"Progressão Geométrica (PG) + Progressão Aritmética (PA)", detail:"Tópico 5.9 — na prova 2024 caiu PG com contexto policial (contratação de músicos). Muito recorrente.", tag:"Teoria + questões", tagBg:"#FAEEDA", tagColor:"#854F0B", freq:"hot", qCount:"~2q", revisaDias:7 },
+        { id:"4_3_2", color:"#BA7517", name:"Equações do 1º e 2º graus + sistemas lineares", detail:"Tópico 5.5 — presente nas provas de 2023 e 2024 com situações-problema da PM", tag:"Teoria + questões", tagBg:"#FAEEDA", tagColor:"#854F0B", freq:"mid", qCount:"~1q", revisaDias:14 }
+      ]},
+      { label:"Semana 4", days:"Dias 22–30", topics:[
+        { id:"4_4_1", color:"#BA7517", name:"Métrica: áreas e volumes + geometria plana", detail:"Tópico 5.4 — na prova 2023: cálculo de área com semicircunferência. Aparece 1x por edição.", tag:"Teoria + questões", tagBg:"#FAEEDA", tagColor:"#854F0B", freq:"mid", qCount:"~1q", revisaDias:14 },
+        { id:"4_4_2", color:"#BA7517", name:"Contagem, probabilidade + Funções + Conjuntos", detail:"Tópicos 5.6, 5.7 e 5.8 — menos cobrados, mas não ignore. Funções aparecem de forma indireta.", tag:"Teoria + questões", tagBg:"#FAEEDA", tagColor:"#854F0B", freq:"low", qCount:"~1q", revisaDias:21 }
+      ]}
+    ],
+    tip:"<strong>Padrão das provas:</strong> A banca sempre contextualiza as questões de lógica e matemática com situações policiais (viaturas, crimes, soldados). Resolva as provas de 2023 e 2024 na íntegra para se familiarizar com esse estilo."
+  },
+  {
+    label:"Mês 5", title:"Mês 5 — Inglês + Revisão Geral",
+    focus:"Interpretação de texto em inglês, gramática básica + revisão de todos os módulos",
+    weeks:[
+      { label:"Semana 1", days:"Dias 1–7", topics:[
+        { id:"5_1_1", color:"#7F77DD", name:"Inglês: interpretação de texto", detail:"Tópico 3.1 — na prova 2024 o texto era sobre drones usados pela polícia nos EUA. 3-4 questões de leitura.", tag:"Teoria + questões", tagBg:"#EEEDFE", tagColor:"#534AB7", freq:"hot", qCount:"~4q", revisaDias:14 },
+        { id:"5_1_2", color:"#7F77DD", name:"Inglês: gramática básica para compreensão", detail:"Tópico 3.2 — tempos verbais, vocabulário contextual. Nível básico-intermediário.", tag:"Teoria + questões", tagBg:"#EEEDFE", tagColor:"#534AB7", freq:"mid", qCount:"~1q", revisaDias:21 }
+      ]},
+      { label:"Semana 2", days:"Dias 8–14", topics:[
+        { id:"5_2_1", color:"#888780", name:"Revisão: Língua Portuguesa — tópicos mais cobrados", detail:"Interpretação de texto, concordância, crase, colocação pronominal, classes de palavras", tag:"Revisão focada", tagBg:"#F1EFE8", tagColor:"#5F5E5A", freq:"hot", qCount:"—", revisaDias:0 },
+        { id:"5_2_2", color:"#888780", name:"Revisão: Literatura — Campo Geral e Vidas Secas", detail:"Releia as passagens mais cobradas. Resolva as questões literárias das provas 2023/2024.", tag:"Revisão", tagBg:"#F1EFE8", tagColor:"#5F5E5A", freq:"hot", qCount:"—", revisaDias:0 }
+      ]},
+      { label:"Semana 3", days:"Dias 15–21", topics:[
+        { id:"5_3_1", color:"#888780", name:"Revisão: CF — Art. 5º, Segurança Pública, Militares", detail:"Os 3 blocos mais cobrados de Direito. Releia o texto original da CF.", tag:"Revisão focada", tagBg:"#F1EFE8", tagColor:"#5F5E5A", freq:"hot", qCount:"—", revisaDias:0 },
+        { id:"5_3_2", color:"#888780", name:"Revisão: Lógico — lógica proposicional, estatística, PG", detail:"Os tópicos mais cobrados de Raciocínio. Resolva 10 questões de cada.", tag:"Revisão focada", tagBg:"#F1EFE8", tagColor:"#5F5E5A", freq:"hot", qCount:"—", revisaDias:0 }
+      ]},
+      { label:"Semana 4", days:"Dias 22–30", topics:[
+        { id:"5_4_1", color:"#888780", name:"Simulado 1 — prova completa (50 questões / 3h)", detail:"Use a prova original de 2023 ou 2024 como simulado. Condições reais, cronometrado.", tag:"Simulado", tagBg:"#D3D1C7", tagColor:"#444441", freq:"hot", qCount:"—", revisaDias:0 },
+        { id:"5_4_2", color:"#888780", name:"Análise dos erros do simulado 1", detail:"Identifique os 3 tópicos com mais erro e planeje revisão extra no mês 6.", tag:"Análise", tagBg:"#D3D1C7", tagColor:"#444441", freq:"hot", qCount:"—", revisaDias:0 }
+      ]}
+    ],
+    tip:"<strong>Atenção ao inglês:</strong> Nas provas de 2023 e 2024 o texto em inglês era sobre tecnologia policial. O nível é básico — estratégias de leitura são mais importantes que gramática avançada."
+  },
+  {
+    label:"Mês 6", title:"Mês 6 — Simulados, Revisão Final e Prova",
+    focus:"Simulados intensivos, revisão dos pontos mais fracos e preparação para a prova",
+    weeks:[
+      { label:"Semana 1", days:"Dias 1–7", topics:[
+        { id:"6_1_1", color:"#888780", name:"Revisão intensiva dos pontos mais fracos", detail:"Use os erros do simulado 1 como guia. Foque nos tópicos 'Muito cobrado' que você ainda erra.", tag:"Revisão focada", tagBg:"#F1EFE8", tagColor:"#5F5E5A", freq:"hot", qCount:"—", revisaDias:0 },
+        { id:"6_1_2", color:"#888780", name:"Simulado 2 — condições reais de prova", detail:"3h cronometradas, sem consulta. Simule o horário da prova: comece às 08h30.", tag:"Simulado", tagBg:"#D3D1C7", tagColor:"#444441", freq:"hot", qCount:"—", revisaDias:0 }
+      ]},
+      { label:"Semana 2", days:"Dias 8–14", topics:[
+        { id:"6_2_1", color:"#1D9E75", name:"Português: questões rápidas diárias (15/dia)", detail:"Priorize crase, concordância e interpretação. Não deixe o ritmo esfriar.", tag:"Manutenção", tagBg:"#E1F5EE", tagColor:"#0F6E56", freq:"hot", qCount:"—", revisaDias:0 },
+        { id:"6_2_2", color:"#D85A30", name:"Direito: leitura diária da CF (Art. 5º e Segurança Pública)", detail:"Releia os artigos em voz alta. O CRS cobra a letra exata do texto.", tag:"Revisão", tagBg:"#FAECE7", tagColor:"#993C1D", freq:"hot", qCount:"—", revisaDias:0 }
+      ]},
+      { label:"Semana 3", days:"Dias 15–21", topics:[
+        { id:"6_3_1", color:"#888780", name:"Simulado 3 final — análise completa de erros", detail:"Último simulado completo antes da prova. Após, anote o que você nunca mais quer errar.", tag:"Simulado", tagBg:"#D3D1C7", tagColor:"#444441", freq:"hot", qCount:"—", revisaDias:0 },
+        { id:"6_3_2", color:"#BA7517", name:"Lógica: questões rápidas de lógica proposicional e estatística", detail:"10 questões por dia para manter o raciocínio aquecido.", tag:"Manutenção", tagBg:"#FAEEDA", tagColor:"#854F0B", freq:"hot", qCount:"—", revisaDias:0 }
+      ]},
+      { label:"Semana 4", days:"Dias 22–30", topics:[
+        { id:"6_4_1", color:"#888780", name:"Revisão suave — máximo 10 questões/dia", detail:"Releia anotações. Não estude matéria nova. Confie no que já foi estudado.", tag:"Leve", tagBg:"#F1EFE8", tagColor:"#5F5E5A", freq:"mid", qCount:"—", revisaDias:0 },
+        { id:"6_4_2", color:"#1D9E75", name:"PROVA — 20/10/2025", detail:"Portões fecham 07h50. Chegue cedo. Comece pela matéria mais forte para ganhar confiança!", tag:"Dia da Prova", tagBg:"#5DCAA5", tagColor:"#04342C", freq:"hot", qCount:"—", revisaDias:0 }
+      ]}
+    ],
+    tip:"<strong>Na semana da prova:</strong> não estude matéria nova. Durma cedo, alimente-se bem. Na prova, se travar numa questão, pule e volte — não perca tempo. Em 3h para 50 questões você tem ~3,5 minutos por questão."
+  }
+];
+
+// STATE
+let state = JSON.parse(localStorage.getItem('pmmg25_v2') || '{"checked":{},"notes":{},"doneDate":{},"pomoCount":0,"pomoDate":""}');
+let activeMonth = 0;
+
+// POMODORO
+let pomoInterval = null, pomoSec = 25*60, pomoRunning = false, pomoMode = 'foco';
+const POMO_MODES = { foco: 25*60, pausa: 5*60, longa: 15*60 };
+const today = new Date().toDateString();
+if (state.pomoDate !== today) { state.pomoCount = 0; state.pomoDate = today; save(); }
+
+function setMode(m, el) {
+  pomoMode = m; clearInterval(pomoInterval); pomoRunning = false;
+  pomoSec = POMO_MODES[m];
+  document.querySelectorAll('.pomo-mode').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  updatePomoDisplay();
+  document.getElementById('pomo-btn').textContent = 'Iniciar';
+  document.getElementById('pomo-display').className = 'pomo-time';
+}
+
+function toggleTimer() {
+  if (pomoRunning) {
+    clearInterval(pomoInterval); pomoRunning = false;
+    document.getElementById('pomo-btn').textContent = 'Continuar';
+    document.getElementById('pomo-display').classList.remove('running','pausa');
+  } else {
+    pomoRunning = true;
+    document.getElementById('pomo-btn').textContent = 'Pausar';
+    document.getElementById('pomo-display').classList.add(pomoMode === 'foco' ? 'running' : 'pausa');
+    pomoInterval = setInterval(() => {
+      pomoSec--;
+      if (pomoSec <= 0) {
+        clearInterval(pomoInterval); pomoRunning = false;
+        document.getElementById('pomo-btn').textContent = 'Iniciar';
+        document.getElementById('pomo-display').classList.remove('running','pausa');
+        if (pomoMode === 'foco') {
+          state.pomoCount++; save(); updatePomoSessions();
+          showNotif('🎉 Pomodoro concluído! Faça uma pausa.');
+          document.getElementById('modal-title').textContent = 'Pomodoro concluído!';
+          document.getElementById('modal-body').textContent = 'Você completou 25 minutos de foco total. Faça uma pausa de 5 minutos antes de continuar. Após 4 pomodoros, faça uma pausa mais longa.';
+          document.getElementById('modal').classList.add('open');
+        } else { showNotif('⚡ Pausa encerrada! Hora de focar.'); }
+        pomoSec = POMO_MODES[pomoMode];
+      }
+      updatePomoDisplay();
+    }, 1000);
+  }
+}
+
+function resetTimer() {
+  clearInterval(pomoInterval); pomoRunning = false;
+  pomoSec = POMO_MODES[pomoMode]; updatePomoDisplay();
+  document.getElementById('pomo-btn').textContent = 'Iniciar';
+  document.getElementById('pomo-display').className = 'pomo-time';
+}
+
+function updatePomoDisplay() {
+  const m = Math.floor(pomoSec/60).toString().padStart(2,'0');
+  const s = (pomoSec%60).toString().padStart(2,'0');
+  document.getElementById('pomo-display').textContent = m+':'+s;
+}
+
+function updatePomoSessions() {
+  document.getElementById('pomo-count').textContent = state.pomoCount;
+  let dots = '';
+  for (let i=0;i<Math.min(state.pomoCount,8);i++) dots += '<span class="pdot done"></span>';
+  for (let i=state.pomoCount;i<8;i++) dots += '<span class="pdot"></span>';
+  document.getElementById('pomo-dots').innerHTML = dots;
+}
+
+function save() { localStorage.setItem('pmmg25_v2', JSON.stringify(state)); }
+
+function calcProgress() {
+  let total = 0, done = 0;
+  MONTHS.forEach(m => m.weeks.forEach(w => w.topics.forEach(t => { total++; if(state.checked[t.id]) done++; })));
+  return { total, done, pct: total ? Math.round(done/total*100) : 0 };
+}
+
+function calcMonthProg(mIdx) {
+  let total = 0, done = 0;
+  MONTHS[mIdx].weeks.forEach(w => w.topics.forEach(t => { total++; if(state.checked[t.id]) done++; }));
+  return { total, done, pct: total ? Math.round(done/total*100) : 0 };
+}
+
+function updateAllProgress() {
+  const { total, done, pct } = calcProgress();
+  document.getElementById('g-pct').textContent = pct+'%';
+  document.getElementById('g-bar').style.width = pct+'%';
+  document.getElementById('g-done').textContent = done;
+  document.getElementById('g-total').textContent = total;
+  document.getElementById('g-rem').textContent = total-done;
+  document.getElementById('sb-pct').textContent = pct+'%';
+  document.getElementById('sb-bar').style.width = pct+'%';
+  document.querySelectorAll('.nav-btn').forEach((btn, i) => {
+    btn.querySelector('.nav-pct').textContent = calcMonthProg(i).pct+'%';
+  });
+  const mp = calcMonthProg(activeMonth);
+  const fill = document.getElementById('month-prog-fill');
+  const pctEl = document.getElementById('month-prog-pct');
+  if (fill) fill.style.width = mp.pct+'%';
+  if (pctEl) pctEl.textContent = mp.pct+'%';
+}
+
+function needsRevision(id, revisaDias) {
+  if (!state.doneDate[id] || revisaDias === 0) return false;
+  return (new Date() - new Date(state.doneDate[id])) / (1000*60*60*24) >= revisaDias;
+}
+
+function renderMonth(mIdx) {
+  const m = MONTHS[mIdx];
+  const mp = calcMonthProg(mIdx);
+  const freqLabels = { hot:'Muito cobrado', mid:'Cobrado', low:'Menos cobrado' };
+  const freqClass = { hot:'freq-hot', mid:'freq-mid', low:'freq-low' };
+  let html = `<div class="month-header">
+    <div class="month-title">${m.title}</div>
+    <div class="month-focus">${m.focus}</div>
+    <div class="month-prog-row">
+      <div class="month-prog-bar"><div class="month-prog-fill" id="month-prog-fill" style="width:${mp.pct}%"></div></div>
+      <div class="month-prog-pct" id="month-prog-pct">${mp.pct}%</div>
+    </div>
+  </div>`;
+
+  m.weeks.forEach(w => {
+    html += `<div class="week-block">
+      <div class="week-label-row">
+        <span class="week-badge">${w.label}</span>
+        <span class="week-days-label">${w.days}</span>
+      </div>`;
+    w.topics.forEach(t => {
+      const checked = !!state.checked[t.id];
+      const note = state.notes[t.id] || '';
+      const revisa = needsRevision(t.id, t.revisaDias);
+      html += `<div class="topic-card${checked?' done':''}" id="card-${t.id}">
+        <div class="topic-top">
+          <div class="chk-box${checked?' checked':''}" onclick="toggleCheck('${t.id}')"></div>
+          <div class="topic-body">
+            <div class="topic-top-row">
+              <div class="color-dot" style="background:${t.color}"></div>
+              <span class="topic-name">${t.name}</span>
+              <span class="freq-badge ${freqClass[t.freq]}">${freqLabels[t.freq]}</span>
+              ${t.qCount !== '—' ? `<span class="q-count">${t.qCount}</span>` : ''}
+            </div>
+            <div class="topic-detail">${t.detail}</div>
+            <span class="topic-tag" style="background:${t.tagBg};color:${t.tagColor}">${t.tag}</span>
+            ${revisa ? `<div class="rev-alert">⚠ Hora de revisar! (${t.revisaDias} dias desde o estudo)</div>` : ''}
+            ${checked && state.doneDate[t.id] ? `<div style="font-size:11px;color:#aaa;margin-top:4px;">Concluído em ${new Date(state.doneDate[t.id]).toLocaleDateString('pt-BR')}</div>` : ''}
+            <div class="topic-actions">
+              <button class="topic-action-btn" onclick="toggleNotes('${t.id}')">📝 Anotações</button>
+            </div>
+            <textarea class="notes-area" id="notes-${t.id}" placeholder="Suas anotações, dúvidas ou resumo deste tópico..." style="display:${note?'block':'none'}" onchange="saveNote('${t.id}',this.value)">${note}</textarea>
+          </div>
+        </div>
+      </div>`;
+    });
+    html += `</div>`;
+  });
+  html += `<div class="tip-box">${m.tip}</div>`;
+  return html;
+}
+
+function toggleCheck(id) {
+  state.checked[id] = !state.checked[id];
+  state.doneDate[id] = state.checked[id] ? new Date().toISOString() : null;
+  if (!state.checked[id]) delete state.doneDate[id];
+  save();
+  document.getElementById('month-content').innerHTML = renderMonth(activeMonth);
+  updateAllProgress();
+  if (state.checked[id]) showNotif('✓ Tópico concluído!');
+}
+
+function toggleNotes(id) {
+  const el = document.getElementById('notes-'+id);
+  el.style.display = el.style.display === 'none' ? 'block' : 'none';
+  if (el.style.display === 'block') el.focus();
+}
+
+function saveNote(id, val) { state.notes[id] = val; save(); }
+
+function showNotif(msg) {
+  const el = document.getElementById('notif');
+  el.textContent = msg; el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2500);
+}
+
+// Build nav
+const navEl = document.getElementById('nav-months');
+const COLORS = ['#1D9E75','#1D9E75','#D85A30','#BA7517','#7F77DD','#888780'];
+MONTHS.forEach((m, i) => {
+  const mp = calcMonthProg(i);
+  const btn = document.createElement('button');
+  btn.className = 'nav-btn'+(i===0?' active':'');
+  btn.innerHTML = `<div class="nav-dot" style="background:${COLORS[i]}"></div>${m.label}<span class="nav-pct">${mp.pct}%</span>`;
+  btn.onclick = () => {
+    activeMonth = i;
+    document.querySelectorAll('.nav-btn').forEach((b,j) => b.className = 'nav-btn'+(j===i?' active':''));
+    document.getElementById('month-content').innerHTML = renderMonth(i);
+    updateAllProgress();
+    window.scrollTo(0,0);
+  };
+  navEl.appendChild(btn);
+});
+
+updatePomoSessions();
+document.getElementById('month-content').innerHTML = renderMonth(0);
+updateAllProgress();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('service-worker.js');
+}
+</script>
+</body>
+</html>
